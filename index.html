@@ -2683,8 +2683,8 @@
         });
       });
     };
-    const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitSheets); } };
-    const sheetObserver = new MutationObserver(queueFit);
+    const queueFit = () => { if (!fitQueued) { fitQueued = true; setTimeout(fitSheets, 0); } };
+    const sheetObserver = new MutationObserver(fitSheets);
     sheetObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
     window.addEventListener('resize', queueFit);
     queueFit();
