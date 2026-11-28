@@ -2644,5 +2644,51 @@
 
     init();
   </script>
+  <!-- ===== Mobile patch (GitHub Pages): PC-proportional documents on phones ===== -->
+  <style>
+    .visual-bar > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .visual-bar > span:last-child { flex-shrink: 0; }
+    .modal-shell { max-height: 100dvh; }
+    @media (max-width: 1020px) {
+      /* Keep slide/A4 pages at their PC layout; script scales them to fit */
+      .pdf-canvas-area .slide-sheet, .pdf-canvas-area .a4-page { max-width: none !important; flex-shrink: 0; }
+      .pdf-canvas-area .slide-sheet { padding: 36px 44px 28px; min-height: 518px; }
+      .pdf-canvas-area .slide-sheet.a4-sheet, .pdf-canvas-area .slide-sheet.guide-sheet { padding: 44px 50px 36px; min-height: 920px; }
+      .pdf-canvas-area .a4-page { padding: 46px 52px 40px; min-height: 940px; }
+      .pdf-canvas-area .sl-grid-2 { grid-template-columns: 1fr 1fr; }
+      .pdf-canvas-area .sl-grid-3 { grid-template-columns: repeat(3, 1fr); }
+      .pdf-canvas-area .sl-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .pdf-canvas-area .sl-grid-5 { grid-template-columns: repeat(5, 1fr); }
+      .pdf-canvas-area .sl-grid-6 { grid-template-columns: repeat(6, 1fr); }
+    }
+    @media (max-width: 760px) {
+      .pdf-canvas-area { padding: 14px 8px 40px !important; gap: 14px !important; overflow-x: hidden; }
+      .visual-bar { padding: 10px 12px; font-size: 11.5px; gap: 8px; }
+    }
+    @media print { .pdf-canvas-area .slide-sheet, .pdf-canvas-area .a4-page { zoom: 1 !important; } }
+  </style>
+  <script>
+  {
+    let fitQueued = false;
+    const fitSheets = () => {
+      fitQueued = false;
+      document.querySelectorAll('.pdf-canvas-area').forEach(area => {
+        const cs = getComputedStyle(area);
+        const avail = area.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+        area.querySelectorAll('.slide-sheet, .a4-page').forEach(sheet => {
+          const w = parseFloat(sheet.style.width) || 920;
+          const z = window.innerWidth <= 1020 && avail > 0 ? Math.min(1, avail / w) : 1;
+          const zs = z < 1 ? String(Math.floor(z * 1000) / 1000) : '';
+          if (sheet.style.zoom !== zs) sheet.style.zoom = zs;
+        });
+      });
+    };
+    const queueFit = () => { if (!fitQueued) { fitQueued = true; requestAnimationFrame(fitSheets); } };
+    const sheetObserver = new MutationObserver(queueFit);
+    sheetObserver.observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['style', 'class'] });
+    window.addEventListener('resize', queueFit);
+    queueFit();
+  }
+  </script>
 </body>
 </html>
